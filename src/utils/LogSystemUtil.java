@@ -5,12 +5,13 @@ import core.Book;
 import core.Functionary;
 import core.Libary;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-public class LogSystemUtil {
+public class LogSystemUtil  implements Serializable {
     private final Map<Integer, String> log = new LinkedHashMap<>();
 
 

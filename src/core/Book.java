@@ -1,6 +1,8 @@
 package core;
 
-public class Book {
+import java.io.Serializable;
+
+public class Book implements Serializable {
     private final String name;
     private final String synopsis;
     private final String author;

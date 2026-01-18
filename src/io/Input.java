@@ -1,8 +1,9 @@
 package io;
 
+import java.io.Serializable;
 import java.util.Scanner;
 
-public final class Input {
+public final class Input implements Serializable {
 
     private Input() {}
 

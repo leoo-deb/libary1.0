@@ -1,12 +1,13 @@
 package core;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 
 import static io.Output.write;
 
-public class Libary {
+public class Libary implements Serializable {
     private final List<Book> bookList = new ArrayList<>();
 
     public Book addBook(String name, String synopsis, String author, Functionary functionary) {

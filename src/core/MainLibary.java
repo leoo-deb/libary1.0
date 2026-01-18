@@ -3,11 +3,14 @@ package core;
 import exception.CredentialAuthenticationException;
 import utils.LogSystemUtil;
 
+import java.io.Serializable;
+
 import static io.Input.reader;
 import static io.Output.write;
+import static utils.ValidateUtil.validationCPF;
 import static utils.ViewUtils.*;
 
-public class MainLibary {
+public class MainLibary implements Serializable {
     private final Account account = new Account();
     private final Libary libary = new Libary();
     private final LogSystemUtil logs = new LogSystemUtil(account, libary);
@@ -24,10 +27,9 @@ public class MainLibary {
                     String password = reader("Password:");
 
                     try {
-                        Functionary functionaryAccess = account.accessFunctionary(cpf, password);
-                        write("SUCCESS: Login successful. Welcome " + functionaryAccess.getName());
-                        accessLibary(functionaryAccess);
+                        accessLibary(account.accessFunctionary(cpf, password));
                     } catch (CredentialAuthenticationException e) {
+                        viewLine();
                         write("ERROR: " + e.getMessage());
                     }
                     break;
@@ -39,7 +41,7 @@ public class MainLibary {
                     String newPassword = reader("New password:");
 
                     try {
-                        Functionary newFunctionary = account.createFunctionary(newName, newCPF, newPassword);
+                        account.createFunctionary(newName, newCPF, newPassword);
                     } catch (IllegalArgumentException e) {
                         viewLine();
                         write("ERROR: " + e.getMessage());
@@ -49,46 +51,50 @@ public class MainLibary {
                 case 3:
                     break;
                 default:
+                    viewLine();
                     write("ERROR: Value invalid.");
             }
         } while (op != 3);
     }
 
     private void accessLibary(Functionary functionary) {
-        viewLibary();
-        int op = Integer.parseInt(reader(">"));
         String enter;
+        int op;
 
-        if (op == 1) {
-            do {
-                String name, synopsis, author;
+        do {
+            viewLibary();
+            op = Integer.parseInt(reader(">"));
 
-                viewLine();
-                name = reader("Name:");
-                synopsis = reader("Synopsis:");
-                author = reader("Author:");
-                viewLine();
+            if (op == 1) {
+                do {
+                    String name, synopsis, author;
 
-                String cpfValidation = reader("CPF:");
-                try {
-                    account.findFunctionary(cpfValidation, functionary);
-                } catch (CredentialAuthenticationException e) {
                     viewLine();
-                    write("ERROR: " + e.getMessage());
-                    break;
-                }
-                viewLine();
+                    name = reader("Name:");
+                    synopsis = reader("Synopsis:");
+                    author = reader("Author:");
+                    viewLine();
 
-                Book newBook = libary.addBook(name, synopsis, author, functionary);
-                logs.logInsert(functionary, newBook);
+                    String cpfValidation = reader("CPF:");
+                    try {
+                        validationCPF(cpfValidation, functionary);
+                    } catch (CredentialAuthenticationException e) {
+                        viewLine();
+                        write("ERROR: " + e.getMessage());
+                        break;
+                    }
+                    viewLine();
 
-                write(newBook);
-                write("Functionary: " + functionary.getName());
-                viewLine();
+                    Book newBook = libary.addBook(name, synopsis, author, functionary);
+                    logs.logInsert(functionary, newBook);
 
-                write("Press (ENTER) to return to home", false);
-                enter = reader("");
-            } while (!enter.isBlank());
-        }
+                    write(newBook);
+                    viewLine();
+
+                    write("Press (ENTER) to return to home", false);
+                    enter = reader("");
+                } while (!enter.isBlank());
+            }
+        } while (op != 6);
     }
 }

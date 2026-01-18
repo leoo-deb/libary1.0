@@ -1,6 +1,8 @@
 package io;
 
-public final class Output {
+import java.io.Serializable;
+
+public final class Output implements Serializable {
 
     private Output() {}
 

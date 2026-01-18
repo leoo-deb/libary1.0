@@ -1,6 +1,8 @@
 package core;
 
-public class Functionary {
+import java.io.Serializable;
+
+public class Functionary implements Serializable {
     private final String name;
     private final String cpf;
     private final String password;

@@ -1,8 +1,10 @@
 package utils;
 
+import java.io.Serializable;
+
 import static io.Output.write;
 
-public final class ViewUtils {
+public final class ViewUtils implements Serializable {
 
     private ViewUtils() {}
 

@@ -29,6 +29,15 @@ public final class ViewUtils implements Serializable {
                 -------------------""", true);
     }
 
+    public static void viewManagerBook() {
+        write("""
+                -------------------
+                [1] Edit book
+                [2] Remove book
+                [3] Exit
+                -------------------""", true);
+    }
+
     public static void viewLine() {
         write("-------------------", true);
     }

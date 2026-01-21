@@ -1,6 +1,7 @@
 package core;
 
 import java.io.Serializable;
+import java.util.Random;
 
 public class Book implements Serializable {
     private final String name;
@@ -8,15 +9,15 @@ public class Book implements Serializable {
     private final String author;
     private final Functionary functionary;
 
-    private final int ID_BOOK;
-    private static int numberID = 1;
+    private final Random randomCode = new Random();
+    private final int code;
 
     public Book(String name, String synopsis, String author, Functionary functionary) {
         this.name = name;
         this.synopsis = synopsis;
         this.author = author;
         this.functionary = functionary;
-        this.ID_BOOK = numberID++;
+        this.code = randomCode.nextInt(10000, 100000);
     }
 
     public String getName() {
@@ -31,8 +32,8 @@ public class Book implements Serializable {
         return author;
     }
 
-    public int getID_BOOK() {
-        return ID_BOOK;
+    public String code() {
+        return String.valueOf(code);
     }
 
     @Override
@@ -43,6 +44,6 @@ public class Book implements Serializable {
                 Synopsis: %s
                 Author: %s
                 Code: %d
-                Functionary insert: $s""", name, synopsis, author, ID_BOOK, functionary.getName());
+                Functionary insert: %s""", name, synopsis, author, code, functionary.getName());
     }
 }

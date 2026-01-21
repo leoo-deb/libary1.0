@@ -1,89 +1,100 @@
 package core;
 
+import utils.LogSystemUtil;
+
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
-
-import static io.Output.write;
+import static utils.ValidateUtil.validationBook;
+import static utils.ViewUtils.viewLine;
 
 public class Libary implements Serializable {
     private final List<Book> bookList = new ArrayList<>();
+    private final LogSystemUtil logSystemUtil = new LogSystemUtil();
 
+    // Método que faz a criação de um livro
     public Book addBook(String name, String synopsis, String author, Functionary functionary) {
+        // Verifica se já existe um livro com o nome digitado
         if (bookList.stream().anyMatch(b -> b.getName().equals(name))) {
             throw new IllegalArgumentException("This name already exist.");
         }
         validationBook(name, synopsis, author);
 
         Book newBook = new Book(name, synopsis, author, functionary);
-        bookList.add(newBook);
+        bookList.add(newBook); // Adiciona o novo livro
 
+        logSystemUtil.logInsert(functionary, newBook); // Manda para a lista de logs
         return newBook;
     }
 
-    public Book setterBook(int code, String newName, String newSynopsis, String newAuthor, Functionary functionary) {
+    // Método que faz a edição de um livro a partir do código do livro
+    public void setterBook(String code, String newName, String newSynopsis, String newAuthor, Functionary functionary) {
         validationBook(newName, newSynopsis, newAuthor);
 
         Book searchBook = bookList.stream()
-                .filter(b -> String.valueOf(b.getID_BOOK()).equals(String.valueOf(code)))
-                .findFirst()
-                .orElseThrow(() -> new NoSuchElementException("Book not found."));
+                .filter(b -> b.code().equals(code)) // Filtra se o código digitado é igual ao do livro
+                .findFirst() // Recupera o primeiro
+                .orElseThrow(() -> new NoSuchElementException("Book not found.")); // Lança uma excessão caso não ache
 
         Book setBook = new Book(newName, newSynopsis, newAuthor, functionary);
-        bookList.set(bookList.indexOf(searchBook), setBook);
-        return setBook;
+        bookList.set(bookList.indexOf(searchBook), setBook); // Faz a edição do livro
+        logSystemUtil.logSetter(code, functionary, setBook); // Manda para a lista de logs
     }
 
-    public Book removerBook(int code, Functionary functionary) {
+    // Método que faz a remoção de um livro a partir do código do livro
+    public void removerBook(String code, Functionary functionary) {
         Book removeBook = bookList.stream()
-                .filter(b -> String.valueOf(b.getID_BOOK()).equals(String.valueOf(code)))
-                .findFirst()
-                .orElseThrow(() -> new NoSuchElementException("Book not found."));
+                .filter(b -> b.code().equals(code)) // Filtra o livro conforme o código
+                .findFirst() // Recupera o primeiro
+                .orElseThrow(() -> new NoSuchElementException("Book not found.")); // Caso não ache, lança a excessão
 
-       if (!bookList.removeIf(f -> String.valueOf(f.getID_BOOK()).equals(String.valueOf(code)))) {
-           throw new IllegalArgumentException("Book not removed.");
-       }
-        return removeBook;
+        bookList.removeIf(b -> b.code().equals(code)); // Faz após as validações acima
+        logSystemUtil.logRemove(functionary, removeBook); // Manda para a lista de logs
     }
 
+    // Método que faz a busca de livros
     public void findBook(String search) {
-        List<Book> resultSearch = bookList
+        if (!bookList.isEmpty()) {
+            bookList.stream()
+                    .filter(b -> b.getName().contains(search) // Filtra se a busca digitada contém no nome do livro
+                            || b.getAuthor().contains(search) // OU filtra se a busca digitada contém no autor do livro
+                            || b.code().equals(search)) // OU fitra se a busca digitada é igual ao código do livro
+                    .forEach(b -> { // Lista os livros encontrados
+                        viewLine();
+                        System.out.println(b);
+                    });
+        } else { // Lança um excessão se não houver nenhum livro registrado
+            throw new NoSuchElementException("No books registered");
+        }
+    }
+
+    // Faz a busca a partir do código do livro
+    public void findWithCode(String code) {
+        Book found = bookList
                 .stream()
-                .filter(b -> b.getName().contains(search)
-                        || b.getAuthor().contains(search)
-                        || String.valueOf(b.getID_BOOK()).equals(search))
-                .toList();
+                .filter(b -> b.code().equals(code)) // Filtra se o código digitado é igual à de algum livro
+                .findFirst() // Recupera o primeiro
+                .orElseThrow(() -> new NoSuchElementException("Book not found.")); // Caso não ache, lança uma excessão
 
-        if (resultSearch.isEmpty()) {
-            throw new NoSuchElementException("Book not found.");
-        }
-
-        //TODO TESTE
-//        bookList.stream()
-//                .filter(b -> b.getName().contains(search)
-//                        || b.getAuthor().contains(search)
-//                        || String.valueOf(b.getID_BOOK()).equals(search))
-//                .forEach(System.out::println);
-
-        resultSearch.forEach(System.out::println);
+        // Mostra na tela o livro encontrado via código
+        System.out.println(found);;
     }
 
+    // Método que faz a listagem de todos os livros registrados
     public void listBook() {
-        bookList.forEach(System.out::println);
+        if (!bookList.isEmpty()) {
+            bookList.forEach(b -> {
+                viewLine();
+                System.out.println(b);
+            });
+        } else {
+            throw new NoSuchElementException("No books registered");
+        }
     }
 
-    private void validationBook(String v1, String v2, String v3) {
-        if (!v1.matches("[a-zA-Z\\d\\s]{1,40}")) {
-            throw new IllegalArgumentException("Name invalid.");
-        }
-
-        if (!v2.matches("[a-zA-Z\\d\\s(.,)?]{3,}")) {
-            throw new IllegalArgumentException("Synopsis invalid.");
-        }
-
-        if (!v3.matches("[a-zA-Z\\s(-,|)?]{4,50}")) {
-            throw new IllegalArgumentException("Author invalid.");
-        }
+    // Lista de logs
+    public void listLogsSystem() {
+        logSystemUtil.listLogs();
     }
 }

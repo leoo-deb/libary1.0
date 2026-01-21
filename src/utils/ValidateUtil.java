@@ -9,9 +9,23 @@ public final class ValidateUtil implements Serializable {
 
     private ValidateUtil() {}
 
-    public static void validationCPF(String cpf, Functionary functionaryValid) {
-        if (!cpf.equals(functionaryValid.getCpf())) {
-            throw new CredentialAuthenticationException("This CPF is different from Login.");
+    public static void validationCPF(String password, Functionary functionaryValid) {
+        if (!password.equals(functionaryValid.getPassword())) {
+            throw new CredentialAuthenticationException("Password incorrect.");
+        }
+    }
+
+    public static void validationBook(String v1, String v2, String v3) {
+        if (!v1.matches(".{1,40}")) {
+            throw new IllegalArgumentException("Name invalid.");
+        }
+
+        if (!v2.matches(".{3,}")) {
+            throw new IllegalArgumentException("Synopsis invalid.");
+        }
+
+        if (!v3.matches(".{3,30}")) {
+            throw new IllegalArgumentException("Author invalid.");
         }
     }
 

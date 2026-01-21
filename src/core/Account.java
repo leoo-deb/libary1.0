@@ -4,7 +4,6 @@ import exception.CredentialAuthenticationException;
 
 import java.io.Serializable;
 import java.util.*;
-
 import static io.Output.write;
 import static utils.ValidateUtil.*;
 import static utils.ViewUtils.*;
@@ -15,12 +14,11 @@ public class Account implements Serializable {
     // Método que retorna um Funcionário se, somente se, as validações de existência
     // retornarem TRUE conforme o .filter() da Stream.
     public Functionary accessFunctionary(String cpf, String password) {
+
         // Validar se o cpf e a senha está com o padrão de mensagem proposto.
         validationTwo(cpf, password);
 
         try {
-            write("INFO: Verification CPF and password..");
-            Thread.sleep(2000);
             write("INFO: Validation credentials..");
             Thread.sleep(2000);
         } catch (InterruptedException e) {
@@ -40,31 +38,36 @@ public class Account implements Serializable {
         return functionary;
     }
 
-    public void createFunctionary(String name, String cpf, String password) {
+    // Método que cria uma conta de um funcionário se, somente se, as validações de criações
+    // retornarem TRUE conforme o .filter() da Stream.
+    public Functionary createFunctionary(String name, String cpf, String password) {
         try {
             write("INFO: Verification CPF and password..");
-            Thread.sleep(2000);
+            Thread.sleep(1000);
             write("INFO: Validation credentials..");
             Thread.sleep(2000);
         } catch (InterruptedException e) {
             System.out.println("ERROR: " + e.getMessage());
         }
 
+        // Validações de regex
         validationThree(name, cpf, password);
-        if (functionaryList
+        functionaryList
                 .stream()
-                .anyMatch(f -> f.getCpf().equals(cpf))
-        ) {
-            throw new IllegalArgumentException("This CPF already exist in system.");
-        }
+                .filter(f -> f.getCpf().equals(cpf)) // Verifica se já existe CPF digitado.
+                .findFirst() // Recupera o primeiro
+                .ifPresentOrElse(f -> {
+                    throw new IllegalArgumentException("This CPF already exist in system."); // Lança uma excessão
+                    },
+                        () -> System.out.print("")); // Caso não encontre nenhum funcionário com o mesmo CPF, prossegue o código
 
         boolean admin = false;
-        Functionary newFunctionary = new Functionary(name, cpf, password, admin);
+        Functionary newFunctionary = new Functionary(name, cpf, password, admin); // Cria o funcionário
         functionaryList.add(newFunctionary);
-
+        write("SUCCESS: Account create successfully.");
         viewLine();
-        write(newFunctionary);
 
+        return newFunctionary;
     }
 
 }

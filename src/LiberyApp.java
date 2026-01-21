@@ -1,5 +1,4 @@
 import core.MainLibary;
-
 import java.io.Serializable;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -12,7 +11,7 @@ public class LiberyApp implements Serializable {
         // Na primeira execução, o arquivo .bin é criado assim que o programa para, assim
         // salvando as informações sem perde-las na próxima execução.
         if (Files.exists(destiny)) {
-            MainLibary mainLibary = (MainLibary) fromFile(destiny); // Des-Serialização
+            MainLibary mainLibary = (MainLibary) fromFile(destiny); // (Des-Serialização)
             mainLibary.menuAccess();
 
             toFile(mainLibary, destiny);

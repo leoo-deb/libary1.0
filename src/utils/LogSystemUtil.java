@@ -11,17 +11,19 @@ import java.util.NoSuchElementException;
 
 public class LogSystemUtil implements Serializable {
     private final Map<Integer, String> log = new LinkedHashMap<>();
-    private String logNow = LocalDateTime.now().format(DateTimeFormatter.ofPattern("(HH:mm:ss | yyyy-MM-dd)"));
 
     public void logInsert(Functionary funcLog, Book bookLog) {
+        String logNow = LocalDateTime.now().format(DateTimeFormatter.ofPattern("(HH:mm:ss | yyyy-MM-dd)"));
         log.put(Integer.parseInt(bookLog.code()), "CREATE " + logNow + " - " + funcLog.getName());
     }
 
     public void logSetter(String oldCode, Functionary funcLog, Book bookLog) {
+        String logNow = LocalDateTime.now().format(DateTimeFormatter.ofPattern("(HH:mm:ss | yyyy-MM-dd)"));
         log.put(Integer.parseInt(bookLog.code()), String.format("EDITED - OLD ID: %s - %s - %s", oldCode, logNow, funcLog.getName()));
     }
 
     public void logRemove(Functionary funcLog, Book bookLog) {
+        String logNow = LocalDateTime.now().format(DateTimeFormatter.ofPattern("(HH:mm:ss | yyyy-MM-dd)"));
         log.put(-Integer.parseInt(bookLog.code()), String.format("REMOVED - %s - %s", logNow, funcLog.getName()));
     }
 

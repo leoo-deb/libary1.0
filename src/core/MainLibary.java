@@ -27,7 +27,7 @@ public class MainLibary implements Serializable {
 
                     try {
                         accessLibary(account.accessFunctionary(cpf, password));
-                    } catch (CredentialAuthenticationException e) {
+                    } catch (CredentialAuthenticationException | IllegalArgumentException e) {
                         viewLine();
                         write("ERROR: " + e.getMessage());
                     }
